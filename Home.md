@@ -22,5 +22,13 @@ sudo apt-get -qqy update && sudo apt-get install -qqy ntp ceph-deploy
 ```
 
 ```
+ceph-deploy new <mon>
+```
+Add the following line in ceph.conf [global]:
+```
+osd pool default size = 3
+```
+Install ceph:
+```
 for i in {1..3}; do ceph-deploy install --release infernalis ceph-node-$i; done
 ```
