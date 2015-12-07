@@ -72,3 +72,7 @@ Ensure that you have the correct permissions for the ceph.client.admin.keyring.
 sudo chmod +r /etc/ceph/ceph.client.admin.keyring
 ```
 
+Install the RADOS GW:
+```
+ceph-deploy rgw create ceph-node-0
+```
