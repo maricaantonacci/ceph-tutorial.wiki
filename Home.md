@@ -3,14 +3,14 @@ Welcome to the ceph-tutorial wiki!
 Installation Roadmap:
 
 
-On each node 
-1. create the user `ceph-deploy` 
-
-2. edit the file /etc/hosts:
-```
-
-```
-
+On each node   
+1. create the user `ceph-deploy`   
+2. edit the file /etc/hosts:  
+    ```
+    x.x.x.x node-1
+    y.y.y.y node-2
+    ....   
+    ```  
 3. configure passwordless login for the user ceph-deploy
 
 On the admin node:
