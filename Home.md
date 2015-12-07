@@ -5,10 +5,12 @@ Installation Roadmap:
 
 On each node 
 1. create the user `ceph-deploy` 
+
 2. edit the file /etc/hosts:
 ```
 
 ```
+
 3. configure passwordless login for the user ceph-deploy
 
 On the admin node:
