@@ -61,3 +61,9 @@ for i in {1..3}; do ceph-deploy osd create ceph-node-$i:vdb; done
 ```
 for i in {0..3}; do ceph-deploy admin ceph-node-$i; done
 ```
+
+Ensure that you have the correct permissions for the ceph.client.admin.keyring.
+```
+sudo chmod +r /etc/ceph/ceph.client.admin.keyring
+```
+
