@@ -253,7 +253,7 @@ rbd_store_chunk_size = 8
 ```
 Using crudini:
 ```
-crudini --set /etc/glance/glance-api.conf DEFAULT default_store rbd
+crudini --set /etc/glance/glance-api.conf glance_store default_store rbd
 crudini --set /etc/glance/glance-api.conf glance_store stores rbd
 crudini --set /etc/glance/glance-api.conf glance_store rbd_store_pool images
 crudini --set /etc/glance/glance-api.conf glance_store rbd_store_user glance
