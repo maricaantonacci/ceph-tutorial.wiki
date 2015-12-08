@@ -145,6 +145,7 @@ sudo virsh secret-set-value --secret 457eb676-33da-42ec-9a8c-9293d545c337 --base
 ```
 
 CONFIGURING NOVA TO ATTACH CEPH RBD BLOCK DEVICE
+
 On every compute node, edit /etc/nova/nova.conf and add the following lines in the `[DEFAULT]` section:
 ```
 rbd_user=cinder
@@ -226,4 +227,12 @@ Disable the Glance cache management to avoid images getting cached under /var/li
 ```
 [paste_deploy]
 flavor = keystone
+```
+
+Recommended properties for glance images:
+```
+hw_scsi_model=virtio-scsi: add the virtio-scsi controller and get better performance and support for discard operation
+hw_disk_bus=scsi: connect every cinder block devices to that controller
+hw_qemu_guest_agent=yes: enable the QEMU guest agent
+os_require_quiesce=yes: send fs-freeze/thaw calls through the QEMU guest agent
 ```
