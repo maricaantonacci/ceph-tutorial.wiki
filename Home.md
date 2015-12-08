@@ -82,6 +82,14 @@ ceph-deploy rgw create ceph-node-0
 
 ## Configure clients:
 
+Install the key and the repo:
+
+```
+wget -q -O- 'https://download.ceph.com/keys/release.asc' | sudo apt-key add -
+echo deb http://download.ceph.com/debian-infernalis/ $(lsb_release -sc) main | sudo tee /etc/apt/sources.list.d/ceph.list
+sudo apt-get update
+```
+
 on the `glance-api` node:
 ```
 apt-get install python-rbd
