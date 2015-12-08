@@ -144,7 +144,7 @@ Secret 457eb676-33da-42ec-9a8c-9293d545c337 created
 sudo virsh secret-set-value --secret 457eb676-33da-42ec-9a8c-9293d545c337 --base64 $(cat client.cinder.key)
 ```
 
-CONFIGURING NOVA TO ATTACH CEPH RBD BLOCK DEVICE
+### CONFIGURING NOVA TO ATTACH CEPH RBD BLOCK DEVICE
 
 On every compute node, edit /etc/nova/nova.conf and add the following lines in the `[DEFAULT]` section:
 ```
@@ -155,6 +155,40 @@ rbd_secret_uuid=457eb676-33da-42ec-9a8c-9293d545c337
 Restart nova-compute:
 ```
 service nova-compute restart 
+```
+
+### CONFIGURING CINDER
+
+OpenStack requires a driver to interact with Ceph block devices. You must also specify the pool name for the block device. Edit /etc/cinder/cinder.conf enabling the new backend rbddriver in the [DEFAULT] section:
+```
+enabled_backends=...,rbddriver
+
+[rbddriver]
+volume_backend_name=RBD
+volume_driver=cinder.volume.drivers.rbd.RBDDriver
+rbd_pool=volumes
+rbd_ceph_conf=/etc/ceph/ceph.conf
+rbd_flatten_volume_from_snapshot=false
+rbd_max_clone_depth=5
+rbd_store_chunk_size = 4
+rados_connect_timeout = -1
+glance_api_version = 2
+rbd_user=cinder
+rbd_secret_uuid=457eb676-33da-42ec-9a8c-9293d545c337
+```
+Using crudini:
+```
+crudini --set /etc/cinder/cinder.conf rbddriver volume_backend_name RBD
+crudini --set /etc/cinder/cinder.conf rbddriver volume_driver cinder.volume.drivers.rbd.RBDDriver
+crudini --set /etc/cinder/cinder.conf rbddriver rbd_pool volumes
+crudini --set /etc/cinder/cinder.conf rbddriver rbd_ceph_conf /etc/ceph/ceph.conf
+crudini --set /etc/cinder/cinder.conf rbddriver rbd_flatten_volume_from_snapshot false
+crudini --set /etc/cinder/cinder.conf rbddriver rbd_max_clone_depth 5
+crudini --set /etc/cinder/cinder.conf rbddriver rbd_store_chunk_size 4
+crudini --set /etc/cinder/cinder.conf rbddriver rados_connect_timeout -1
+crudini --set /etc/cinder/cinder.conf rbddriver glance_api_version 2
+crudini --set /etc/cinder/cinder.conf rbddriver rbd_user cinder
+crudini --set /etc/cinder/cinder.conf rbddriver rbd_secret_uuid 457eb676-33da-42ec-9a8c-9293d545c337
 ```
 
 ## Enable RBD backend for Nova:
