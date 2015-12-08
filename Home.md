@@ -1,7 +1,8 @@
 Welcome to the ceph-tutorial wiki!
 
-Installation Roadmap:
+# Ceph cluster installation
 
+Installation Roadmap:
 
 On each node   
 1. create the user `ceph-deploy`   
@@ -75,4 +76,117 @@ sudo chmod +r /etc/ceph/ceph.client.admin.keyring
 Install the RADOS GW:
 ```
 ceph-deploy rgw create ceph-node-0
+```
+
+# Openstack configuration
+
+## Configure clients:
+
+on the `glance-api` node:
+```
+apt-get install python-rbd
+```
+
+on the On the `nova-compute`, `cinder-backup` and on the `cinder-volume` node: 
+```
+sudo apt-get install ceph-common
+```
+
+
+## Create pools and Setup Ceph Client Authentication:
+
+```
+ceph osd pool create volumes 128
+ceph osd pool create images 128
+ceph osd pool create backups 128
+ceph osd pool create vms 128
+```
+
+```
+ceph auth get-or-create client.cinder mon 'allow r' osd 'allow class-read object_prefix rbd_children, allow rwx pool=volumes, allow rwx pool=vms, allow rx pool=images'
+ceph auth get-or-create client.glance mon 'allow r' osd 'allow class-read object_prefix rbd_children, allow rwx pool=images'
+ceph auth get-or-create client.cinder-backup mon 'allow r' osd 'allow class-read object_prefix rbd_children, allow rwx pool=backups'
+```
+
+Add the keyrings for client.cinder, client.glance, and client.cinder-backup to the appropriate nodes and change their ownership:
+```
+# on the cinder-volume and nova-api servers: 
+ceph auth get-or-create client.cinder |  sudo tee /etc/ceph/ceph.client.cinder.keyring
+sudo chown cinder:cinder /etc/ceph/ceph.client.cinder.keyring
+
+# on the glance-api server:
+ceph auth get-or-create client.glance | sudo tee /etc/ceph/ceph.client.glance.keyring
+sudo chown glance:glance /etc/ceph/ceph.client.glance.keyring
+```
+
+## Enable RBD backend for Cinder:
+
+On the `nova-compute` nodes you need to store the secret key of the client.cinder user in libvirt:
+```
+ceph auth get-key client.cinder |  tee client.cinder.key
+```
+
+Then, on the compute nodes, add the secret key to libvirt and remove the temporary copy of the key:
+```
+uuidgen
+457eb676-33da-42ec-9a8c-9293d545c337
+
+cat > secret.xml <<EOF
+<secret ephemeral='no' private='no'>
+  <uuid>457eb676-33da-42ec-9a8c-9293d545c337</uuid>
+  <usage type='ceph'>
+    <name>client.cinder secret</name>
+  </usage>
+</secret>
+EOF
+sudo virsh secret-define --file secret.xml
+Secret 457eb676-33da-42ec-9a8c-9293d545c337 created
+sudo virsh secret-set-value --secret 457eb676-33da-42ec-9a8c-9293d545c337 --base64 $(cat client.cinder.key)
+```
+
+CONFIGURING NOVA TO ATTACH CEPH RBD BLOCK DEVICE
+On every compute node, edit /etc/nova/nova.conf and add the following lines in the `[DEFAULT]` section:
+```
+rbd_user=cinder
+rbd_secret_uuid=457eb676-33da-42ec-9a8c-9293d545c337
+```
+
+Restart nova-compute:
+```
+service nova-compute restart 
+```
+
+## Enable RBD backend for Nova:
+
+In order to boot all the virtual machines directly into Ceph, you must configure the ephemeral backend for Nova.
+
+Edit /etc/nova/nova.conf 
+```
+[libvirt]
+images_type = rbd
+images_rbd_pool = vms
+images_rbd_ceph_conf = /etc/ceph/ceph.conf
+rbd_user = cinder
+rbd_secret_uuid = 457eb676-33da-42ec-9a8c-9293d545c337
+disk_cachemodes="network=writeback"
+hw_disk_discard = unmap # enable discard support
+live_migration_flag= "VIR_MIGRATE_UNDEFINE_SOURCE,VIR_MIGRATE_PEER2PEER,VIR_MIGRATE_LIVE,VIR_MIGRATE_PERSIST_DEST,VIR_MIGRATE_TUNNELLED"
+```
+Using crudini:
+```
+export RBD_SECRET_UUID=
+crudini --set /etc/nova/nova.conf libvirt images_type rbd
+crudini --set /etc/nova/nova.conf libvirt images_rbd_pool vms
+crudini --set /etc/nova/nova.conf libvirt images_rbd_ceph_conf /etc/ceph/ceph.conf
+crudini --set /etc/nova/nova.conf libvirt rbd_user cinder
+crudini --set /etc/nova/nova.conf libvirt rbd_secret_uuid $RBD_SECRET_UUID
+crudini --set /etc/nova/nova.conf libvirt  disk_cachemodes "network=writeback"
+
+crudini --set /etc/nova/nova.conf libvirt inject_password false
+crudini --set /etc/nova/nova.conf libvirt inject_key false
+crudini --set /etc/nova/nova.conf libvirt inject_partition -2
+
+crudini --set /etc/nova/nova.conf libvirt hw_disk_discard unmap
+
+crudini --set /etc/nova/nova.conf libvirt live_migration_flag "VIR_MIGRATE_UNDEFINE_SOURCE,VIR_MIGRATE_PEER2PEER,VIR_MIGRATE_LIVE,VIR_MIGRATE_PERSIST_DEST,VIR_MIGRATE_TUNNELLED"
 ```
