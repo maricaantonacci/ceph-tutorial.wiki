@@ -92,6 +92,7 @@ on the On the `nova-compute`, `cinder-backup` and on the `cinder-volume` node:
 sudo apt-get install ceph-common
 ```
 
+On the nodes running glance-api, cinder-volume, nova-compute copy the ceph.conf file `/etc/ceph/ceph.conf`
 
 ### Create pools and Setup Ceph Client Authentication:
 
