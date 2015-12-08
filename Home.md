@@ -93,7 +93,7 @@ sudo apt-get install ceph-common
 ```
 
 
-## Create pools and Setup Ceph Client Authentication:
+### Create pools and Setup Ceph Client Authentication:
 
 ```
 ceph osd pool create volumes 128
@@ -189,4 +189,41 @@ crudini --set /etc/nova/nova.conf libvirt inject_partition -2
 crudini --set /etc/nova/nova.conf libvirt hw_disk_discard unmap
 
 crudini --set /etc/nova/nova.conf libvirt live_migration_flag "VIR_MIGRATE_UNDEFINE_SOURCE,VIR_MIGRATE_PEER2PEER,VIR_MIGRATE_LIVE,VIR_MIGRATE_PERSIST_DEST,VIR_MIGRATE_TUNNELLED"
+```
+
+## Configure Glance
+
+Edit `/etc/glance/glance-api.conf`:
+
+```
+[DEFAULT]
+...
+default_store = rbd
+...
+[glance_store]
+stores = rbd
+rbd_store_pool = images
+rbd_store_user = glance
+rbd_store_ceph_conf = /etc/ceph/ceph.conf
+rbd_store_chunk_size = 8
+```
+Using crudini:
+```
+crudini --set /etc/glance/glance-api.conf DEFAULT default_store rbd
+crudini --set /etc/glance/glance-api.conf glance_store stores rbd
+crudini --set /etc/glance/glance-api.conf glance_store rbd_store_pool images
+crudini --set /etc/glance/glance-api.conf glance_store rbd_store_user glance
+crudini --set /etc/glance/glance-api.conf glance_store rbd_store_ceph_conf /etc/ceph/ceph.conf
+crudini --set /etc/glance/glance-api.conf glance_store rbd_store_chunk_size 8
+```
+
+If you want to enable copy-on-write cloning of images, also add under the [DEFAULT] section:
+```
+show_image_direct_url = True
+```
+
+Disable the Glance cache management to avoid images getting cached under /var/lib/glance/image-cache/, assuming your configuration file has flavor = keystone+cachemanagement:
+```
+[paste_deploy]
+flavor = keystone
 ```
