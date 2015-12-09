@@ -23,8 +23,8 @@ sudo apt-get -qqy update && sudo apt-get install -qqy ntp ceph-deploy
 ```
 
 ```
-mkdir cluster
-cd cluster
+mkdir cluster-ceph
+cd cluster-ceph
 ```
 
 ```
