@@ -118,10 +118,42 @@ Ensure that you have the correct permissions for the ceph.client.admin.keyring.
 sudo chmod +r /etc/ceph/ceph.client.admin.keyring
 ```
 
-Install the RADOS GW:
+Add the RADOS GW:
 ```
 ceph-deploy rgw create ceph-node-0
 ```
+
+Add the metadata server:
+```
+ceph-deploy mds create node-0
+```
+
+### Test it!
+Try to store one file into "data" pool (create it if it does not exist) using a command like this:
+
+`rados put {object-name} {file-path} --pool=data`
+
+Do this command to check if the file has been stored into the pool "data":
+
+`rados ls -p data`
+
+You can identify the object location with:
+`ceph osd map {pool-name} {object-name}`
+
+To mount ceph FS with FUSE, first install ceph-fuse with the command
+
+`apt-get install ceph-fuse`
+
+and then mount it, running:
+
+`ceph-fuse -m {monitor_hostname:6789} {mount_point_path}`
+
+Note that the `mount_point_path` must exist before you can mount the ceph filesystem.
+In our case the mountpoint is the directory `/ceph-fs` that we create with
+
+`sudo mkdir /ceph-fs`
+
+
 
 # Openstack configuration
 
