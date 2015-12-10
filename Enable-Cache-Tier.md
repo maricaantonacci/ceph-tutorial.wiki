@@ -90,6 +90,7 @@ Replace `vdX` with the right device name.
    ```
    
 1. Create the cache tier
+
    Associate a backing storage pool with a cache pool:
    ```
    ceph osd tier add {storagepool} {cachepool}
@@ -97,4 +98,8 @@ Replace `vdX` with the right device name.
    Set the cache mode, execute the following:
    ```
    ceph osd tier cache-mode {cachepool} {cache-mode}
+   ```
+   Set overlay of the storage pool, so that all the IOs are now routing to the cache pool
+   ```
+   ceph osd tier set-overlay {storagepool} {cachepool}
    ```
