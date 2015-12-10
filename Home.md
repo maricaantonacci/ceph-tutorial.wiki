@@ -5,11 +5,14 @@ Welcome to the ceph-tutorial wiki!
 On each node   
 1. create the user `ceph-deploy`   
 2. edit the file /etc/hosts:  
-    ```
-    x.x.x.x node-1
-    y.y.y.y node-2
+   
+
+    x.x.x.x node-1 
+   
+    y.y.y.y node-2   
+ 
     ....   
-    ```  
+   
 3. configure passwordless login for the user ceph-deploy
 
 On every cluster node create a "ceph" user and set to it a new password:
@@ -78,7 +81,7 @@ osd pool default size = 3
 ```
 Install ceph:
 ```
-for i in {1..3}; do ceph-deploy install --release infernalis ceph-node-$i; done
+for i in {1..3}; do ceph-deploy install --release infernalis ceph-node0$i; done
 ```
 
 Add the initial monitor(s) and gather the keys:
@@ -102,12 +105,12 @@ drwxr-xr-x 5 ceph-deploy ceph-deploy   4096 Dec  7 22:41 ../
 ```
 
 ```
-for i in {1..3}; do ceph-deploy disk list ceph-node-$i; done
-for i in {1..3}; do ceph-deploy osd create ceph-node-$i:vdb; done
+for i in {1..3}; do ceph-deploy disk list ceph-node0$i; done
+for i in {1..3}; do ceph-deploy osd create ceph-node0$i:vdb; done
 ```
 
 ```
-for i in {0..3}; do ceph-deploy admin ceph-node-$i; done
+for i in {0..3}; do ceph-deploy admin ceph-node0$i; done
 ```
 
 Ensure that you have the correct permissions for the ceph.client.admin.keyring.
