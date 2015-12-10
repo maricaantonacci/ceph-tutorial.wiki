@@ -14,6 +14,50 @@ On each node
     ```  
 3. configure passwordless login for the user ceph-deploy
 
+On every cluster node create a "ceph" user and set to it a new password:
+
+`sudo useradd -d /home/ceph-deploy -m ceph-deploy`
+
+`sudo passwd ceph-deploy`
+
+To provide full privileges to the user, on every cluster node add the following to /etc/sudoers.d/ceph:
+
+`echo "ceph-deploy ALL = (root) NOPASSWD:ALL" | sudo tee /etc/sudoers.d/ceph`
+
+And change permissions in this way:
+
+`sudo chmod 0440 /etc/sudoers.d/ceph`
+
+Configure your admin node with password-less SSH access to each node running Ceph daemons (leave the passphrase empty).
+On your admin node node01, become ceph user and generate the ssh key:
+```
+# su - ceph-deploy
+$ /bin/bash
+$ ssh-keygen -t dsa
+```
+
+You will have output like this:
+
+```
+Generating public/private rsa key pair.
+Enter file in which to save the key (/home/ceph-deploy/.ssh/id_rsa):
+Created directory '/home/ceph-deploy/.ssh'.
+Enter passphrase (empty for no passphrase):
+Enter same passphrase again:
+Your identification has been saved in /home/ceph-deploy/.ssh/id_rsa.
+Your public key has been saved in /home/ceph-deploy/.ssh/id_rsa.pub.
+```
+
+
+Copy the key to each cluster node and test the password-less access:
+
+`ssh-copy-id ceph-deploy@node02`
+
+`ssh-copy-id ceph-deploy@node03`
+
+`ssh-copy-id ceph-deploy@node04`
+
+
 On the admin node:
 ```
 wget -q -O- 'https://download.ceph.com/keys/release.asc' | sudo apt-key add -
