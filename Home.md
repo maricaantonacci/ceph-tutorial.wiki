@@ -1,6 +1,6 @@
 Welcome to the ceph-tutorial wiki!
 
-# Ceph cluster installation
+# Ceph cluster installation (infernalis)
 
 Requirements:
 4 nodes:
