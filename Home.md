@@ -2,10 +2,13 @@ Welcome to the ceph-tutorial wiki!
 
 # Ceph cluster installation (infernalis)
 
-Requirements:
-4 nodes:
+## Requirements:  
+
+4 nodes:  
 - node-0: deploy,mon,mds, rgw
 - node-[1-3]: osd (device /dev/vdb) 
+
+## Preparation
 
 On each node   
 1. create the user `ceph-deploy`   
@@ -73,6 +76,9 @@ sudo apt-get -qqy update && sudo apt-get install -qqy ntp ceph-deploy
 ```
 
 Note: giant repo has been added as well because ceph-deploy is missing in hammer and infernalis repositories.
+
+
+## Cluster deployment
 
 ```
 mkdir cluster-ceph
