@@ -60,6 +60,7 @@ On each node
    
    Copy the key to each cluster node and test the password-less access     
 
+## Cluster deployment
 
 On the admin node:
 ```
@@ -71,8 +72,6 @@ sudo apt-get -qqy update && sudo apt-get install -qqy ntp ceph-deploy
 
 Note: giant repo has been added as well because ceph-deploy is missing in hammer and infernalis repositories.
 
-
-## Cluster deployment
 
 ```
 mkdir cluster-ceph
