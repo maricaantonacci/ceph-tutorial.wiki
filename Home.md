@@ -72,6 +72,8 @@ echo deb http://download.ceph.com/debian-giant/ $(lsb_release -sc) main | sudo t
 sudo apt-get -qqy update && sudo apt-get install -qqy ntp ceph-deploy
 ```
 
+Note: giant repo has been added as well because ceph-deploy is missing in hammer and infernalis repositories.
+
 ```
 mkdir cluster-ceph
 cd cluster-ceph
