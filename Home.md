@@ -86,7 +86,7 @@ osd pool default size = 3
 ```
 Install ceph:
 ```
-for i in {1..3}; do ceph-deploy install --release infernalis ceph-node0$i; done
+for i in {0..3}; do ceph-deploy install --release infernalis ceph-node0$i; done
 ```
 
 Add the initial monitor(s) and gather the keys:
