@@ -2,6 +2,11 @@ Welcome to the ceph-tutorial wiki!
 
 # Ceph cluster installation
 
+Requirements:
+4 nodes:
+- node-0: deploy,mon,mds, rgw
+- node-[1-3]: osd (device /dev/vdb) 
+
 On each node   
 1. create the user `ceph-deploy`   
 2. edit the file /etc/hosts:  
