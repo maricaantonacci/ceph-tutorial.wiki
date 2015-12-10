@@ -2,8 +2,6 @@ Welcome to the ceph-tutorial wiki!
 
 # Ceph cluster installation
 
-Installation Roadmap:
-
 On each node   
 1. create the user `ceph-deploy`   
 2. edit the file /etc/hosts:  
