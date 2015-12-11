@@ -115,3 +115,31 @@ Replace `vdX` with the right device name.
    ```
    
    There are some other parameters for cache tiering, such as ‘cache_min_flush_age’ and ‘cache_min_evict_age’. These are not required settings. You can set them as needed.
+
+### Test it!
+   Configure the cache tier as follows:
+   ```
+   ceph osd pool set cache-pool hit_set_type bloom
+   ceph osd pool set cache-pool hit_set_count 1
+   ceph osd pool set cache-pool hit_set_period 180
+   ceph osd pool set cache-pool target_max_bytes 1000000
+   ceph osd pool set cache-pool target_max_objects 10000
+   ceph osd pool set cache-pool cache_min_flush_age 180
+   ceph osd pool set cache-pool cache_min_evict_age 180
+   ceph osd pool set cache-pool cache_target_dirty_ratio .01
+   ceph osd pool set cache-pool cache_target_full_ratio .02
+   ```
+   Create a temporary file of 500 MB that we will use to write to the brd pool, which will eventually be written to the cache-pool:
+       `# dd if=/dev/zero of=/tmp/file1 bs=1M count=500``
+   Put this file inside rbd pool:
+   rados -p rbd put object1 /tmp/file1
+   
+   After 180 seconds (as we have configured cache_min_evict_age to 300 seconds), the cache-tiering agent will migrate object1 from the cache-pool to brd pool); object1 will be removed from the cache-pool:
+
+   ```
+   rados -p <storage-pool> ls
+   rados -p <cache-pool> ls
+   date
+   ```
+  
+   After 3 minutes, the data is migrated from the cache pool to the backing pool
