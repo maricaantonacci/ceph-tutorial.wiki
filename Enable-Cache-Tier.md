@@ -103,3 +103,15 @@ Replace `vdX` with the right device name.
    ```
    ceph osd tier set-overlay {storagepool} {cachepool}
    ```
+
+1. Configure the cache tier
+   There are several parameters which can be set to configure the sizing of the cache tier. ‘target_max_bytes’ and ‘target_max_objects’ are used to set the max size of the cache tier in bytes or in number of objects. When either of these is reached, the cache tier is ‘full’. ‘cache_target_dirty_ratio’ is used to control when to start the flush operation. When the percentage of dirty data in bytes or number of objects reaches this ratio, the tiering agent starts to do flush. This is the same for ‘cache_target_full_ratio’. But it is for evict operation.
+   
+   ```
+   ceph osd pool set {cache-pool-name} target_max_bytes {#bytes}
+   ceph osd pool set {cache-pool-name} target_max_objects {#objects}
+   ceph osd pool set {cache-pool-name} cache_target_dirty_ratio {0.0..1.0}
+   ceph osd pool set {cache-pool-name} cache_target_full_ratio {0.0..1.0}
+   ```
+   
+   There are some other parameters for cache tiering, such as ‘cache_min_flush_age’ and ‘cache_min_evict_age’. These are not required settings. You can set them as needed.
